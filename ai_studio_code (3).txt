@@ -1,0 +1,422 @@
+# ==============================================================================
+# BYBIT ENDPOINTS & AUTH
+# ==============================================================================
+# Primary Bybit REST API base URL for market data and account requests.
+BYBIT_REST_BASE=https://api.bybit.com
+
+# Comma-separated fallback list of Bybit REST base URLs tried on failure.
+BYBIT_REST_BASES=https://api.bybit.com
+
+# Optional override for Bybit API URL (blank = uses BYBIT_REST_BASE / mode default).
+BYBIT_API_URL=
+
+# Optional override specifically for order-placement endpoints (blank = auto).
+BYBIT_ORDER_BASE=
+
+# Public WebSocket endpoint for Bybit linear USDT perpetuals.
+BYBIT_WS_PUBLIC=wss://stream.bybit.com/v5/public/linear
+
+# Bybit API key used for private endpoints (equity, positions, orders, closed P/L).
+BYBIT_API_KEY=nBqA0vrR611ew9bHyB
+
+# Bybit API secret used to sign private requests.
+BYBIT_API_SECRET=t1ZXCQVm1uJc5qGCrarMOEeKzhbdwdJlfdCu
+
+# Set true for mainnet URLs, false for testnet.
+MAINNET=true
+
+# Set true to route API calls to Bybit Testnet.
+BYBIT_USE_TESTNET=false
+
+# Set true to route private/order calls to Bybit Demo Trading (set true if using demo key).
+BYBIT_USE_DEMO=false
+
+# Optional positionIdx override (blank = auto; 0 one-way, 1 hedge-long, 2 hedge-short).
+BYBIT_POSITION_IDX=
+
+
+# ==============================================================================
+# DATABASE (POSTGRESQL)
+# ==============================================================================
+# PostgreSQL connection string for storing signals, MTF events, and scan runs.
+DATABASE_URL=postgres://avnadmin:AVNS_qgEQcvbYCZsZT8TN_nI@pg-1ef0e621-manholy254-9652.b.aivencloud.com:12013/defaultdb
+
+# Enable SSL for Postgres connections (code default is false; true is required for Aiven).
+DB_SSL=true
+
+# Maximum concurrent connections kept in the Postgres pool.
+DB_POOL_MAX=5
+
+# Idle time (ms) before an unused DB connection is closed.
+DB_IDLE_TIMEOUT_MS=10000
+
+# Max time (ms) to wait when establishing a new DB connection.
+DB_CONNECTION_TIMEOUT_MS=10000
+
+
+# ==============================================================================
+# SCANNING, WEBSOCKETS & TIMING
+# ==============================================================================
+# Enable live Bybit WebSocket streaming for candles/prices (false = REST only).
+USE_WS=true
+
+# Enable periodic boundary scans (e.g. every 15m/1h/4h cycle).
+ENABLE_BOUNDARY_SCAN=true
+
+# Enable the daily UTC candle-open scan.
+ENABLE_DAILY_OPEN_SCAN=true
+
+# Enable continuous 5m MTF alignment scans.
+ENABLE_MTF_5M_SCAN=true
+
+# Align boundary scans to exact candle close boundaries instead of fixed elapsed interval.
+BOUNDARY_SCAN_ALIGN_TO_CANDLE=false
+
+# Interval (ms) between boundary scans (900000 = 15 minutes).
+BOUNDARY_SCAN_INTERVAL_MS=900000
+
+# Wait time (ms) after a boundary before scanning so candles finish settling.
+BOUNDARY_SETTLE_BUFFER_MS=1500
+
+# Wait time (ms) after a 5m candle close before scanning MTF alignment.
+MTF_5M_SETTLE_BUFFER_MS=1200
+
+# Wait time (ms) after the 00:00 UTC daily open before running the daily scan.
+DAILY_OPEN_SETTLE_BUFFER_MS=1000
+
+# Delay (ms) before retrying daily-open scan if candles are not ready yet.
+DAILY_OPEN_RETRY_DELAY_MS=2500
+
+# Grace window (ms) after daily open before handing back to regular intraday scans.
+DAILY_OPEN_HANDOFF_MS=15000
+
+# Minimum interval (ms) between batched daily-state writes to Postgres.
+DAILY_DB_WRITE_INTERVAL_MS=5000
+
+# Debounce delay (ms) before evaluating a symbol after a WS update.
+EVALUATION_DEBOUNCE_MS=150
+
+# Faster debounce delay (ms) for urgent/root-trigger evaluations.
+IMMEDIATE_EVALUATION_DEBOUNCE_MS=75
+
+# Longer debounce delay (ms) for market updates on non-root symbols.
+NON_ROOT_MARKET_DEBOUNCE_MS=600
+
+# Wait window (ms) to collect simultaneous candidates before ranking and opening trades.
+TRADE_RANKING_WINDOW_MS=250
+
+# Grace period (ms) to treat freshly received live MTF candles as current.
+LIVE_MTF_FRESH_GRACE_MS=1200
+
+# Minimum cooldown (ms) between forced MTF kline refreshes for the same symbol.
+MTF_REFRESH_COOLDOWN_MS=3000
+
+# Minimum cooldown (ms) between forced daily kline refreshes for the same symbol.
+DAILY_REFRESH_COOLDOWN_MS=3000
+
+# Max wait (ms) for TradingView rating cache to prewarm at startup/scan.
+TV_PREWARM_WAIT_MS=4000
+
+# Max wait (ms) when gathering TradingView ratings for a summary message.
+TV_SUMMARY_WAIT_MS=15000
+
+# Parallel symbols scanned at once.
+SCAN_CONCURRENCY=12
+
+# Parallel alert/notification dispatches at once.
+DISPATCH_CONCURRENCY=6
+
+# Parallel trade evaluations/executions at once.
+TRADE_CONCURRENCY=4
+
+
+# ==============================================================================
+# SYMBOLS & TIMEFRAMES
+# ==============================================================================
+# Comma-separated whitelist of symbols to watch (blank = scan all matching SYMBOL_FILTER).
+WATCH_SYMBOLS=
+
+# Safety cap on how many symbols are loaded during the startup scan.
+STARTUP_SCAN_MAX_SYMBOLS=50000
+
+# Regex filter selecting which perpetual symbols to track (default: USDT perps).
+SYMBOL_FILTER=^[A-Z0-9]+USDT(\.P)?$
+
+# Timeframes required to align for MTF confirmation (allowed: 5, 15, 60, 240).
+MTF_TFS=5,15,60,240
+
+
+# ==============================================================================
+# BYBIT REST / WS / MARKET CACHE TUNING
+# ==============================================================================
+# Minimum spacing (ms) between Bybit REST requests to avoid rate limits.
+BYBIT_FETCH_RATE_LIMIT_MS=250
+
+# Timeout (ms) for Bybit REST data fetches.
+BYBIT_REST_TIMEOUT_MS=7000
+
+# General HTTP timeout (ms) for Bybit order/private API requests.
+BYBIT_HTTP_TIMEOUT_MS=10000
+
+# Number of historical klines fetched per symbol/timeframe during seeding.
+SEED_KLINES_LIMIT=120
+
+# Number of symbols seeded concurrently on startup (1 = gentlest on rate limits).
+SEED_CONCURRENCY=1
+
+# Number of symbols packed into each WebSocket subscribe message.
+WS_SUBSCRIBE_CHUNK=30
+
+# Initial delay (ms) before reconnecting a dropped WebSocket.
+WS_RECONNECT_DELAY_MS=800
+
+# Exponential backoff multiplier for repeated WebSocket reconnects.
+WS_RECONNECT_BACKOFF_FACTOR=2
+
+# Maximum delay (ms) between WebSocket reconnect attempts.
+WS_RECONNECT_MAX_MS=24000
+
+# Max consecutive WebSocket reconnect attempts before pausing/resetting.
+WS_MAX_RECONNECT_ATTEMPTS=8
+
+# Timeout (ms) for initial WebSocket scan synchronization.
+WS_INITIAL_SCAN_TIMEOUT=8000
+
+# Cooldown (ms) before falling back to REST for market data on the same symbol.
+MARKET_REST_FALLBACK_COOLDOWN_MS=5000
+
+# Max age (ms) a cached good market snapshot stays usable (300000 = 5 minutes).
+GOOD_MARKET_SNAPSHOT_MAX_AGE_MS=300000
+
+# Cache TTL (ms) for live account equity lookups from Bybit.
+ACCOUNT_EQUITY_CACHE_TTL_MS=3000
+
+# Cooldown (ms) after an equity fetch failure before retrying the private endpoint.
+ACCOUNT_EQUITY_FAIL_COOLDOWN_MS=30000
+
+
+# ==============================================================================
+# RISK, EQUITY, LIQUIDITY & EXECUTION
+# ==============================================================================
+# Master switch for placing real/demo orders (false = alerts only, no orders).
+ENABLE_OPEN_TRADES=false
+
+# Enable spread/volume/depth liquidity checks across liquidityGuard, signalManager, and tradeManager.
+LIQUIDITY_CHECK_ENABLED=true
+
+# Default account equity (USD) used when no live balance is fetched.
+DEFAULT_ACCOUNT_EQUITY_USD=10000
+
+# Fallback equity (USD) used when live equity lookup fails (defaults to DEFAULT_ACCOUNT_EQUITY_USD).
+FALLBACK_ACCOUNT_EQUITY_USD=10000
+
+# Fraction of equity risked/sized per trade (0.01 = 1%).
+TARGET_POSITION_FRAC=0.01
+
+# Maximum simultaneous open positions allowed.
+MAX_OPEN_TRADES=3
+
+# Default leverage applied to opened positions.
+DEFAULT_LEVERAGE=3
+
+# Maximum bid-ask spread (%) allowed when liquidity checks are enabled.
+MAX_ALLOWED_SPREAD_PCT=0.12
+
+# Default Take Profit distance (%) from entry.
+DEFAULT_TP_PERCENT=3
+
+# Default Stop Loss distance (%) from entry.
+DEFAULT_SL_PERCENT=1.5
+
+# Simulated/assumed spread buffer (%) used in sizing/execution checks.
+SPREAD_PERCENT=0.05
+
+# Maximum allowed entry slippage (%) before skipping a trade (SLIPPAGE_EXCEEDED).
+SLIPPAGE_PERCENT=0.1
+
+
+# ==============================================================================
+# BREAK-EVEN & TRAILING STOP / MA EXIT
+# ==============================================================================
+# Break-even behavior mode: off, trigger, both, etc. (off disables break-even SL moves).
+BREAK_EVEN_MODE=off
+
+# Enable break-even stop-loss protection.
+BREAK_EVEN_ACTIVE=false
+
+# Allow trailing stop updates to combine with break-even mode.
+BREAK_EVEN_TRAILING=false
+
+# Profit (%) required before moving stop loss to break-even (0 triggers immediately!).
+BREAK_EVEN_TRIGGER_PERCENT=1
+
+# Offset (%) above entry where the break-even SL is placed.
+BREAK_EVEN_PERCENT=0.5
+
+# Number of prior closed candles used for higher-lows trailing stop calculation.
+TRAILING_LOOKBACK=3
+
+# Timeframe used for both higher-lows and MA trailing stops (5, 15, 60, 240, or D).
+# Note: config.js also accepts legacy alias TRAILING_STOP_TF if this is unset.
+TRAILING_STOP_TIMEFRAME=D
+
+# Enable moving-average close exit / trailing stop exit.
+TRAILING_STOP_MA_ENABLED=true
+
+# Period length of the trailing moving average (e.g., 14 = 14MA).
+TRAILING_STOP_MA_PERIOD=14
+
+# Moving average type for trailing exit: SMA or EMA.
+TRAILING_STOP_MA_TYPE=SMA
+
+# Wait for candle close below the MA before exiting (true) vs live intrabar touch (false).
+TRAILING_STOP_MA_USE_CANDLE_CLOSE=true
+
+# Trigger trailing/exit syncs on intraday kline updates (not only daily closes).
+SYNC_TRADES_ON_INTRADAY_KLINE=false
+
+# Interval (ms) to reconcile bot-tracked open trades with actual Bybit positions.
+POSITION_RECONCILE_INTERVAL_MS=15000
+
+# Interval (ms) to run periodic open-trade trailing/SL sync checks.
+TRADE_SYNC_INTERVAL_MS=60000
+
+# Enable closing the least profitable open trade ahead of a scan boundary when slots are full.
+CLOSE_LEAST_PROFITABLE_ENABLED=false
+
+# Minutes before the next scan boundary to evaluate closing the least profitable trade.
+CLOSE_LEAST_PROFITABLE_MINS_BEFORE_BOUNDARY=5
+
+
+# ==============================================================================
+# SCORING & TRADE FILTERS
+# ==============================================================================
+# Minimum TradingView technical rating (-1 to +1) required to open a trade.
+# Note: config.js also falls back to legacy alias MIN_TV_RATING if this is unset.
+MIN_TV_SCORE=0.49
+
+# Minimum internal custom strategy score (0-100) required to accept/open a trade.
+MIN_CUSTOM_SCORE=65
+
+# Max consecutive daily root signals allowed per symbol before filtering repeats.
+MAX_CONSECUTIVE_ROOT_SIGNALS_1D=2
+
+
+# ==============================================================================
+# ADX 2-LAYER FILTER (TREND GATE + EXPANSION TRIGGER)
+# ==============================================================================
+# Enable ADX trade gating (values still print in MTF Alignment Alerts when available).
+ENABLE_ADX=false
+
+# Higher-TF Trend Gate (+DI > -DI and ADX >= 18 or rising). Default: 240 (4h).
+ADX_TREND_GATE_TF=240
+
+# Trigger-TF Expansion Check (+DI > -DI and ADX rising). Default: 15 (15m; can use 60 for 1h).
+ADX_TRIGGER_TF=15
+
+
+# ==============================================================================
+# OPEN INTEREST 1H FILTER
+# ==============================================================================
+# Require 1h Price increasing + OI increasing (new_longs) to open a trade.
+ENABLE_OI_FILTER=false
+
+
+# ==============================================================================
+# TRADINGVIEW RATING ENDPOINT & CACHE
+# ==============================================================================
+# Enable fetching TradingView technical ratings for signals and summaries.
+TRADINGVIEW_RATING_ENABLED=true
+
+# Optional custom proxy/endpoint URL for TradingView ratings (blank = built-in scanner).
+TRADINGVIEW_RATING_ENDPOINT=
+
+# Candle interval requested from TradingView scanner (e.g., 1D, 4h, 1h).
+TRADINGVIEW_RATING_INTERVAL=1D
+
+# HTTP timeout (ms) for TradingView rating requests.
+TRADINGVIEW_RATING_TIMEOUT_MS=5000
+
+# How long (ms) a fetched TradingView rating stays fresh in cache (60000 = 1 min).
+# Note: config.js also falls back to legacy alias TV_RATING_CACHE_TTL_MS if this is unset.
+TRADINGVIEW_RATING_CACHE_MS=60000
+
+# Short cache TTL (ms) when a symbol temporarily returns no rating.
+TRADINGVIEW_UNAVAILABLE_CACHE_MS=5000
+
+# Minimum delay (ms) between consecutive TradingView scanner requests.
+TRADINGVIEW_MIN_REQUEST_INTERVAL_MS=220
+
+# Backoff pause (ms) after TradingView returns HTTP 403/rate-limit (300000 = 5 min).
+TRADINGVIEW_403_BACKOFF_MS=300000
+
+# Number of symbols queried per TradingView batch request.
+TRADINGVIEW_BATCH_CHUNK_SIZE=20
+
+# Maximum concurrent TradingView batch requests (keep at 1 to avoid 403s).
+TRADINGVIEW_MAX_CONCURRENCY=1
+
+# Max age (ms) a stale cached rating may still be reused during outages (900000 = 15 min).
+TRADINGVIEW_STALE_CACHE_MS=900000
+
+
+# ==============================================================================
+# TELEGRAM & ALERT GATES
+# ==============================================================================
+# Bot token from @BotFather used to send Telegram alerts.
+TELEGRAM_BOT_TOKEN=8195507774:AAGceiXafAcNrzjs9o8j8wr9B-amR4cJX-g
+
+# Target Telegram user/group chat ID (verify this was split properly from your paste).
+TELEGRAM_CHAT_ID=1735382824
+
+# Delay (ms) between queued Telegram messages to prevent flood limits.
+TELEGRAM_SEND_DELAY_MS=250
+
+# Send full detailed alert payloads instead of compact messages.
+TELEGRAM_PUSH_FULL=false
+
+# Window (ms) to suppress duplicate identical Telegram messages (60000 = 1 min).
+TELEGRAM_DEDUPE_TTL_MS=60000
+
+# Send MTF Alignment Confirmation alerts when all configured timeframes align.
+ALIGNMENT_CONFIRMATION_ALERT=true
+
+# Only send MTF Alignment Alert if decision === accept (false = alert on all alignments).
+ALIGNMENT_ALERT_REQUIRE_ACCEPT=false
+
+# Only send MTF Alignment Alert if liquidity check passed.
+ALIGNMENT_ALERT_REQUIRE_LIQUIDITY=false
+
+# Only send MTF Alignment Alert if symbol meets MIN_TV_SCORE.
+ALIGNMENT_ALERT_REQUIRE_MIN_TV_SCORE=false
+
+
+# ==============================================================================
+# SERVER, KEEPALIVE & RETENTION
+# ==============================================================================
+# HTTP port for the bot server / health check endpoint.
+PORT=3000
+
+# Logging verbosity (e.g., error, warn, info, debug).
+LOG_LEVEL=info
+
+# Enable self-ping keepalive requests to prevent free-tier hosts like Render from sleeping.
+ENABLE_KEEPALIVE_PING=true
+
+# Public URL pinged by the keepalive timer (e.g., your Render https://... URL).
+KEEPALIVE_URL=
+
+# Interval (ms) between keepalive pings (300000 = 5 min).
+KEEPALIVE_INTERVAL_MS=300000
+
+# Interval (ms) between automatic DB cleanup jobs (86400000 = 24 hours).
+DAILY_CLEANUP_INTERVAL_MS=86400000
+
+# How long (ms) to retain signal records in Postgres (2592000000 = 30 days).
+SIGNALS_RETENTION_MS=2592000000
+
+# How long (ms) to retain MTF alignment events in Postgres (604800000 = 7 days).
+MTF_EVENTS_RETENTION_MS=604800000
+
+# How long (ms) to retain scan run logs in Postgres (2592000000 = 30 days).
+SCAN_RUNS_RETENTION_MS=2592000000
